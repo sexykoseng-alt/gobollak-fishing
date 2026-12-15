@@ -1177,7 +1177,7 @@
 
   function verdictOf(score, windMs, rainPct) {
     if (windMs * 3.6 >= 25) return "강풍(" + windMs.toFixed(1) + "m/s) 주의 · 내만 피신 권장";
-    if (rainPct >= 60) return "비 예보(" + rainPct + "%) · 방수 채비 필수";
+    if (rainPct >= 60) return "비 예보 " + rainPct + "% · 방수 채비 필수";
     if (score >= 80) return "바람·날씨 양호 · 출조 적기";
     return "무난한 출조 여건 · 바람 방향 체크";
   }
@@ -1246,20 +1246,45 @@
     var url = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&language=ko&count=5";
     return fetch(url).then(function (res) { return res.json(); }).then(function (d) {
       var kr = (d.results || []).filter(function (r) { return r.country_code === "KR"; });
-      if (!kr.length) return null;
-      var exact = null;
-      for (var i = 0; i < kr.length; i++) {
-        var r = kr[i];
-        if (r.name === q) { exact = r; break; }
+      if (kr.length) {
+        var exact = null;
+        for (var i = 0; i < kr.length; i++) {
+          if (kr[i].name === q) { exact = kr[i]; break; }
+        }
+        var pick = exact || kr[0];
+        var parts = [pick.country, pick.admin1, pick.admin2, pick.name].filter(Boolean);
+        return {
+          latitude: pick.latitude,
+          longitude: pick.longitude,
+          label: parts.join(" ") + " (실시간 기상 조회)"
+        };
       }
-      var pick = exact || kr[0];
-      var parts = [pick.country, pick.admin1, pick.admin2, pick.name].filter(Boolean);
+      return photonLookup(q);
+    }).catch(function () { return photonLookup(q); });
+  }
+
+  // Open-Meteo 지오코딩에 없는 한글 지명은 Photon(OSM)으로 한 번 더 찾습니다.
+  function photonLookup(q) {
+    var url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q) + "&limit=3";
+    return fetch(url).then(function (res) { return res.json(); }).then(function (d) {
+      var ok = ["city", "county", "town", "village", "district", "borough", "municipality", "state"];
+      var feats = (d.features || []).filter(function (f) {
+        var p = f.properties || {};
+        return p.countrycode === "KR" && ok.indexOf(p.type) >= 0;
+      });
+      var pick = feats[0];
+      if (!pick) return null;
+      var p = pick.properties || {};
+      var c = (pick.geometry && pick.geometry.coordinates) || [];
+      var parts = ["대한민국", p.state, p.county, p.name].filter(function (v, i, a) {
+        return v && a.indexOf(v) === i;
+      });
       return {
-        latitude: pick.latitude,
-        longitude: pick.longitude,
+        latitude: c[1],
+        longitude: c[0],
         label: parts.join(" ") + " (실시간 기상 조회)"
       };
-    });
+    }).catch(function () { return null; });
   }
 
   function applyLive(base, w, name) {
@@ -1285,8 +1310,8 @@
       species: base.species || ["볼락", "감성돔", "우럭", "학꽁치"],
       rig: rigOf(w.windMs),
       points: base.points || (name + " 주요 방파제·내항 포인트"),
-      ai_tip: "현재 " + name + " 기온 " + temp + "°C, 풍속 " + w.windMs.toFixed(1) + "m/s(" +
-        dirLabel(w.windDeg) + "), 강수확률 " + w.rainPct + "%입니다. 내만권 바람을 등지는 포인트가 유리해요."
+      ai_tip: "현재 " + name + " 기온 " + temp + "°C, 풍속 " + w.windMs.toFixed(1) + "m/s · " +
+        dirLabel(w.windDeg) + ", 강수확률 " + w.rainPct + "%입니다. 내만권 바람을 등지는 포인트가 유리해요."
     };
     Object.keys(base).forEach(function (k) {
       if (out[k] === undefined) out[k] = base[k];
@@ -1766,7 +1791,7 @@
       ? ("지금 " + activeRegion + " 기준 기온 " + (region.temp_c !== undefined ? region.temp_c : "-") + "°C, 바람 " +
         fmtWind(region) + "(" + (region.wind_dir || "-") + "), 강수확률 " + (region.rain_pct !== undefined ? region.rain_pct : "-") + "%입니다. ")
       : "";
-    var tideLine = tide && tide.mul ? ("오늘은 " + (tide.date || "") + " " + tide.mul + " 물때(음력 " + (tide.lunar || "-") + ")입니다. ") : "";
+    var tideLine = tide && tide.mul ? ("오늘은 " + (tide.date || "") + " " + tide.mul + " 물때(" + (tide.lunar || "-") + ")입니다. ") : "";
     var text;
     if (q.indexOf("볼락") >= 0 || q.indexOf("볼낙") >= 0) {
       text = "볼락은 야간·새벽에 방파제 외곽 수심 3~8m를 노리세요. 조류가 약한 조금 물때는 1~1.5g 지그헤드에 2~3인치 웜, 물살이 세면 2~3g으로 올리고 야광·클리어펄 계열이 무난합니다. 금지체장 15cm 이하는 방생입니다.";
