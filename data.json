@@ -323,15 +323,7 @@
       "summary": "12월 볼락·감성돔 금어기 아님 · 금지체장(볼락 15cm/감성돔 25cm) 준수"
     }
   ],
-  "tide_summary": {
-    "date": "2026.12.16 (수)",
-    "lunar": "음력 11.8",
-    "mul": "조금",
-    "note": "조류 완만한 조금 물때 · 내만권 볼락/호래기 유리, 오후 비·바람 주의",
-    "sunrise": "07:27",
-    "sunset": "17:16",
-    "wave": "0.5m"
-  },
+  "tide_summary": "음력 11.8 · 조금 | 마산 간조 06:26·19:22 / 만조 12:59 | 통영 간조 06:36·19:41 / 만조 13:13 | 파고 0.5m",
   "timeline_hours": [
     {
       "done": true,
@@ -339,67 +331,67 @@
       "label": "조간 출조 브리핑"
     },
     {
-      "done": false,
+      "done": true,
       "hour": "08:00",
       "label": "초들물 기상 체크"
     },
     {
-      "done": false,
+      "done": true,
       "hour": "09:00",
       "label": "오전 피딩 리포트"
     },
     {
-      "done": false,
+      "done": true,
       "hour": "10:00",
       "label": "풍속·파고 재확인"
     },
     {
-      "done": false,
+      "done": true,
       "hour": "11:00",
       "label": "점심 물돌이 스캔"
     },
     {
-      "done": false,
+      "done": true,
       "hour": "12:00",
       "label": "만조 전후 조황"
     },
     {
-      "done": false,
+      "done": true,
       "hour": "13:00",
       "label": "오후 바람 변동"
     },
     {
-      "done": false,
+      "done": true,
       "hour": "14:00",
       "label": "선사 중간 조황"
     },
     {
-      "done": false,
+      "done": true,
       "hour": "15:00",
       "label": "오후 낚시 판정"
     },
     {
-      "done": false,
+      "done": true,
       "hour": "16:00",
       "label": "해질녘 볼락 타임"
     },
     {
-      "done": false,
+      "done": true,
       "hour": "17:00",
       "label": "야간 집어등 브리핑"
     },
     {
-      "done": false,
+      "done": true,
       "hour": "18:00",
       "label": "저녁 간조 체크"
     },
     {
-      "done": false,
+      "done": true,
       "hour": "19:00",
       "label": "내일 출조 예고"
     },
     {
-      "done": false,
+      "done": true,
       "hour": "20:00",
       "label": "야간 조황 결산"
     }
